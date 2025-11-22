@@ -65,7 +65,7 @@ const Account = () => {
         setSelectedAccount(accountsList[0]);
       }
     } catch (err) {
-      console.error('Error loading accounts:', err);
+      // console.error('Error loading accounts:', err);
     } finally {
       if (showLoading) {
         setLoading(false);
@@ -79,7 +79,7 @@ const Account = () => {
       const lineData = await lineService.getLineById(lineId);
       setBfAmount(lineData.line.currentBF || 0);
     } catch (err) {
-      console.error('Error refreshing BF:', err);
+      // console.error('Error refreshing BF:', err);
     }
   };
 
@@ -91,7 +91,7 @@ const Account = () => {
       setTransactions(data.transactions || []);
       setTotals(data.totals || { credit: 0, debit: 0, netBalance: 0 });
     } catch (err) {
-      console.error('Error loading transactions:', err);
+      // console.error('Error loading transactions:', err);
     }
   };
 
