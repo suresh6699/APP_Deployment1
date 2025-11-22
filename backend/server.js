@@ -1,6 +1,6 @@
 const express = require('express');
 const cors = require('cors');
-const morgan = require('morgan');
+// morgan removed
 const dotenv = require('dotenv');
 const path = require('path');
 const bcrypt = require('bcryptjs');
