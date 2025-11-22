@@ -82,7 +82,6 @@ const Collections = () => {
         setSelectedDays(days.length > 0 ? [days[0]] : []);
       }
     } catch (err) {
-      console.error('Error loading line:', err);
     } finally {
       setLoading(false);
     }
@@ -123,7 +122,6 @@ const Collections = () => {
       setDatesWithTransactions(dates);
 
     } catch (err) {
-      console.error('Error loading collections:', err);
     }
   };
 
@@ -151,7 +149,6 @@ const Collections = () => {
       setIsPrintModalOpen(false);
       
     } catch (err) {
-      console.error('Error generating PDF:', err);
       alert(err.message || 'Failed to generate PDF');
     }
   };
