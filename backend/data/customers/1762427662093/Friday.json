@@ -1,0 +1,47 @@
+[
+  {
+    "id": "1",
+    "internalId": "1762427662095_qt109iqgj",
+    "name": "Vikram Singh",
+    "village": "Meadowlands",
+    "phone": "9876543214",
+    "takenAmount": 8000,
+    "interest": "800",
+    "pc": "80",
+    "date": "2025-10-10",
+    "weeks": 12,
+    "profileImage": null,
+    "createdAt": "2025-11-06T11:14:22.095Z",
+    "updatedAt": "2025-11-06T11:14:22.095Z"
+  },
+  {
+    "id": "2",
+    "internalId": "1762427662095_s9ie97vyf",
+    "name": "Anjali Reddy",
+    "village": "Sunset Park",
+    "phone": "9876543215",
+    "takenAmount": 12000,
+    "interest": "1200",
+    "pc": "120",
+    "date": "2025-10-20",
+    "weeks": 12,
+    "profileImage": null,
+    "createdAt": "2025-11-06T11:14:22.095Z",
+    "updatedAt": "2025-11-06T11:14:22.095Z"
+  },
+  {
+    "id": "3",
+    "internalId": "1762427662095_nynpy0lsa",
+    "name": "Ramesh Gupta",
+    "village": "Garden City",
+    "phone": "9876543216",
+    "takenAmount": 6000,
+    "interest": "600",
+    "pc": "60",
+    "date": "2025-11-02",
+    "weeks": 12,
+    "profileImage": null,
+    "createdAt": "2025-11-06T11:14:22.095Z",
+    "updatedAt": "2025-11-06T11:14:22.095Z"
+  }
+]

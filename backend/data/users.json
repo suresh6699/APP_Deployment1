@@ -1,0 +1,12 @@
+[
+  {
+    "id": "1761391889694",
+    "username": "admin",
+    "password": "$2a$10$F9gtgE8woreC950Q2VZYVOCO8/PmCW904rGXcnNlsR/fIgtnUeNdy",
+    "name": "John Doe",
+    "email": "johndoe@example.com",
+    "role": "Super Admin",
+    "createdAt": "2025-10-25T11:31:29.694Z",
+    "updatedAt": "2025-10-25T11:31:29.695Z"
+  }
+]

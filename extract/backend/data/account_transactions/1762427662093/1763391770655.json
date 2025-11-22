@@ -1,0 +1,26 @@
+[
+  {
+    "id": "1763391779751",
+    "name": "ddf",
+    "date": "2025-11-17",
+    "creditAmount": 566,
+    "debitAmount": 0,
+    "createdAt": "2025-11-17T15:02:59.751Z"
+  },
+  {
+    "id": "1763391954849",
+    "name": "",
+    "date": "2025-11-17",
+    "creditAmount": 455,
+    "debitAmount": 0,
+    "createdAt": "2025-11-17T15:05:54.849Z"
+  },
+  {
+    "id": "1763391963704",
+    "name": "",
+    "date": "2025-11-17",
+    "creditAmount": 0,
+    "debitAmount": 45,
+    "createdAt": "2025-11-17T15:06:03.704Z"
+  }
+]

@@ -1,0 +1,11 @@
+{
+  "name": "finance-app-desktop",
+  "version": "1.0.0",
+  "description": "Finance Management Desktop Application",
+  "main": "electron/main.js",
+  "author": "Finance App",
+  "license": "ISC",
+  "dependencies": {
+    "electron-is-dev": "^2.0.0"
+  }
+}
