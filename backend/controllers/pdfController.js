@@ -1263,6 +1263,7 @@ class PDFController {
       doc.end();
       
     } catch (error) {
+      console.error('Error generating customer summary PDF:', error);
       next(error);
     }
   }
