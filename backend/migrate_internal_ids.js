@@ -27,7 +27,6 @@ function migrateCustomerFile(filePath) {
     const customers = JSON.parse(data);
     
     if (!Array.isArray(customers)) {
-      console.log(`Skipping ${filePath} - not an array`);
       return { skipped: 1, migrated: 0 };
     }
     
@@ -41,18 +40,15 @@ function migrateCustomerFile(filePath) {
       // Generate internalId for legacy customer
       const customerWithInternalId = new Customer(customer);
       migrated++;
-      console.log(`  Migrated customer ${customer.id || customer.name} - added internalId: ${customerWithInternalId.internalId}`);
       return customerWithInternalId.toJSON();
     });
     
     if (migrated > 0) {
       fs.writeFileSync(filePath, JSON.stringify(updatedCustomers, null, 2));
-      console.log(`✅ Updated ${filePath} - migrated ${migrated} customers`);
     }
     
     return { skipped: 0, migrated };
   } catch (error) {
-    console.error(`Error processing ${filePath}:`, error.message);
     return { skipped: 0, migrated: 0, error: 1 };
   }
 }
@@ -61,7 +57,6 @@ function migrateDeletedCustomers() {
   const deletedDir = path.join(__dirname, 'data', 'deleted_customers');
   
   if (!fs.existsSync(deletedDir)) {
-    console.log('No deleted_customers directory found');
     return { migrated: 0 };
   }
   
@@ -87,7 +82,6 @@ function migrateDeletedCustomers() {
         // For deleted customers, preserve their data but add internalId
         const internalId = `${Date.now()}_${Math.random().toString(36).substr(2, 9)}`;
         migrated++;
-        console.log(`  Migrated deleted customer ${customer.id} - added internalId: ${internalId}`);
         return {
           ...customer,
           internalId
@@ -96,11 +90,9 @@ function migrateDeletedCustomers() {
       
       if (migrated > 0) {
         fs.writeFileSync(filePath, JSON.stringify(updatedCustomers, null, 2));
-        console.log(`✅ Updated ${filePath} - migrated ${migrated} deleted customers`);
         totalMigrated += migrated;
       }
     } catch (error) {
-      console.error(`Error processing deleted customers ${file}:`, error.message);
     }
   });
   
@@ -108,16 +100,13 @@ function migrateDeletedCustomers() {
 }
 
 // Main migration
-console.log('🔄 Starting internalId migration...\n');
 
 const customersDir = path.join(__dirname, 'data', 'customers');
 
 if (!fs.existsSync(customersDir)) {
-  console.log('❌ No customers directory found!');
   process.exit(1);
 }
 
-console.log('📁 Migrating active customers...');
 const customerFiles = getAllJsonFiles(customersDir);
 let totalMigrated = 0;
 let totalSkipped = 0;
@@ -130,11 +119,5 @@ customerFiles.forEach(file => {
   totalErrors += result.error || 0;
 });
 
-console.log('\n📁 Migrating deleted customers...');
 const deletedResult = migrateDeletedCustomers();
 
-console.log('\n✅ Migration complete!');
-console.log(`   Active customers migrated: ${totalMigrated}`);
-console.log(`   Deleted customers migrated: ${deletedResult.migrated}`);
-console.log(`   Files skipped: ${totalSkipped}`);
-console.log(`   Errors: ${totalErrors}`);

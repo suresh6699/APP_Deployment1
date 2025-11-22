@@ -6,7 +6,6 @@ const path = require('path');
  * Clear all existing data and create fresh test data
  */
 function seedFreshData() {
-  console.log('🧹 Clearing all existing data...\n');
   
   // Clear data directories
   const dataDir = './data';
@@ -29,11 +28,9 @@ function seedFreshData() {
     if (fs.existsSync(fullPath)) {
       fs.rmSync(fullPath, { recursive: true, force: true });
       fs.mkdirSync(fullPath, { recursive: true });
-      console.log(`  ✅ Cleared ${dir}`);
     }
   });
   
-  console.log('\n📝 Creating fresh test data...\n');
   
   // Create a single line
   const lineId = Date.now().toString();
@@ -49,12 +46,10 @@ function seedFreshData() {
   };
   
   fileManager.writeJSON('lines.json', [line]);
-  console.log(`✅ Created line: "${line.name}" (ID: ${lineId})`);
   
   // Create days for the line
   const days = ["Monday", "Friday"];
   fileManager.writeJSON(`days/${lineId}.json`, days);
-  console.log(`✅ Created days: ${days.join(', ')}\n`);
   
   // Helper to create customer data
   const createCustomer = (id, name, village, phone, takenAmount, interest, pc, date, weeks = 12) => {
@@ -77,7 +72,6 @@ function seedFreshData() {
   };
   
   // Monday customers
-  console.log('📅 Monday Customers:');
   const mondayCustomers = [
     createCustomer("1", "Rajesh Kumar", "Green Valley", "9876543210", 5000, "500", "50", "2025-10-01"),
     createCustomer("2", "Priya Sharma", "Riverside", "9876543211", 10000, "1000", "100", "2025-10-15"),
@@ -88,7 +82,6 @@ function seedFreshData() {
   fileManager.writeJSON(`customers/${lineId}/Monday.json`, mondayCustomers);
   
   mondayCustomers.forEach(c => {
-    console.log(`  ✅ ${c.id}. ${c.name} - ₹${c.takenAmount} (${c.village})`);
   });
   
   // Add transactions for Monday customers
@@ -97,7 +90,6 @@ function seedFreshData() {
     { id: Date.now().toString(), amount: 5000, date: "2025-11-06", comment: "Full payment", customerName: "Rajesh Kumar", createdAt: new Date().toISOString() }
   ];
   fileManager.writeJSON(`transactions/${lineId}/Monday/${mondayCustomers[0].internalId}.json`, cust1Trans);
-  console.log(`    💰 Paid: ₹5000 (Cleared)`);
   
   // Customer 2: Partial payment (pending)
   const cust2Trans = [
@@ -105,21 +97,17 @@ function seedFreshData() {
     { id: (Date.now() + 2).toString(), amount: 2000, date: "2025-10-25", comment: "Partial payment 2", customerName: "Priya Sharma", createdAt: new Date().toISOString() }
   ];
   fileManager.writeJSON(`transactions/${lineId}/Monday/${mondayCustomers[1].internalId}.json`, cust2Trans);
-  console.log(`    💰 Paid: ₹5000 | Pending: ₹5000`);
   
   // Customer 3: Partial payment (pending)
   const cust3Trans = [
     { id: (Date.now() + 3).toString(), amount: 2500, date: "2025-11-03", comment: "First installment", customerName: "Amit Patel", createdAt: new Date().toISOString() }
   ];
   fileManager.writeJSON(`transactions/${lineId}/Monday/${mondayCustomers[2].internalId}.json`, cust3Trans);
-  console.log(`    💰 Paid: ₹2500 | Pending: ₹5000`);
   
   // Customer 4: No payment (full pending)
   fileManager.writeJSON(`transactions/${lineId}/Monday/${mondayCustomers[3].internalId}.json`, []);
-  console.log(`    💰 Paid: ₹0 | Pending: ₹3000`);
   
   // Friday customers
-  console.log('\n📅 Friday Customers:');
   const fridayCustomers = [
     createCustomer("1", "Vikram Singh", "Meadowlands", "9876543214", 8000, "800", "80", "2025-10-10"),
     createCustomer("2", "Anjali Reddy", "Sunset Park", "9876543215", 12000, "1200", "120", "2025-10-20"),
@@ -129,7 +117,6 @@ function seedFreshData() {
   fileManager.writeJSON(`customers/${lineId}/Friday.json`, fridayCustomers);
   
   fridayCustomers.forEach(c => {
-    console.log(`  ✅ ${c.id}. ${c.name} - ₹${c.takenAmount} (${c.village})`);
   });
   
   // Add transactions for Friday customers
@@ -138,21 +125,17 @@ function seedFreshData() {
     { id: (Date.now() + 4).toString(), amount: 9000, date: "2025-11-05", comment: "Full payment with extra", customerName: "Vikram Singh", createdAt: new Date().toISOString() }
   ];
   fileManager.writeJSON(`transactions/${lineId}/Friday/${fridayCustomers[0].internalId}.json`, fridayCust1Trans);
-  console.log(`    💰 Paid: ₹9000 (Cleared with extra)`);
   
   // Customer 2: Partial payment (pending)
   const fridayCust2Trans = [
     { id: (Date.now() + 5).toString(), amount: 4000, date: "2025-10-28", comment: "First payment", customerName: "Anjali Reddy", createdAt: new Date().toISOString() }
   ];
   fileManager.writeJSON(`transactions/${lineId}/Friday/${fridayCustomers[1].internalId}.json`, fridayCust2Trans);
-  console.log(`    💰 Paid: ₹4000 | Pending: ₹8000`);
   
   // Customer 3: No payment (full pending)
   fileManager.writeJSON(`transactions/${lineId}/Friday/${fridayCustomers[2].internalId}.json`, []);
-  console.log(`    💰 Paid: ₹0 | Pending: ₹6000`);
   
   // Create deleted customers
-  console.log('\n🗑️  Deleted Customers:');
   
   const deletedCustomers = [
     // Monday deleted customer (settled before deletion)
@@ -208,7 +191,6 @@ function seedFreshData() {
   fileManager.writeJSON(`deleted_customers/${lineId}.json`, deletedCustomers);
   
   deletedCustomers.forEach(dc => {
-    console.log(`  ✅ ${dc.id}. ${dc.name} (${dc.deletedFrom}) - Taken: ₹${dc.takenAmount} | Pending at deletion: ₹${dc.remainingAtDeletion}`);
   });
   
   // Add archived transactions for deleted customers
@@ -226,24 +208,6 @@ function seedFreshData() {
   ];
   fileManager.writeJSON(`transactions_deleted/${lineId}/Friday/${deletedCust2InternalId}_${deletedCust2Timestamp}.json`, deletedCust2Trans);
   
-  console.log('\n📊 Summary:');
-  console.log('═══════════════════════════════════════════════════');
-  console.log(`Lines: 1 (Main Finance Line)`);
-  console.log(`Days: 2 (Monday, Friday)`);
-  console.log(`Total Active Customers: 7`);
-  console.log(`  - Monday: 4 customers`);
-  console.log(`    • Cleared: 1 (Rajesh Kumar)`);
-  console.log(`    • Pending: 3 (Priya, Amit, Sunita)`);
-  console.log(`  - Friday: 3 customers`);
-  console.log(`    • Cleared: 1 (Vikram Singh)`);
-  console.log(`    • Pending: 2 (Anjali, Ramesh)`);
-  console.log(`Total Deleted Customers: 2`);
-  console.log(`  - Monday: 1 (Suresh - Settled)`);
-  console.log(`  - Friday: 1 (Kavita - Had ₹2000 pending)`);
-  console.log('═══════════════════════════════════════════════════');
-  console.log('\n✅ Fresh data created successfully!');
-  console.log(`\n📝 Line ID: ${lineId}`);
-  console.log('   Use this Line ID to access the data in the frontend.\n');
 }
 
 // Run the seed

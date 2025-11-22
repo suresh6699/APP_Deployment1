@@ -190,11 +190,9 @@ const mockTransactions = {
 };
 
 async function seedData() {
-  console.log('🌱 Starting database seeding...\n');
 
   try {
     // 1. Create admin user
-    console.log('👤 Creating admin user...');
     const salt = await bcrypt.genSalt(10);
     const hashedPassword = await bcrypt.hash(mockUser.password, salt);
     
@@ -210,10 +208,8 @@ async function seedData() {
     }];
     
     fileManager.writeJSON('users.json', users);
-    console.log('✅ Admin user created (username: admin, password: admin123)\n');
 
     // 2. Create lines
-    console.log('📊 Creating lines...');
     const lines = mockLines.map(line => ({
       ...line,
       currentBF: line.amount,
@@ -221,16 +217,12 @@ async function seedData() {
       updatedAt: new Date().toISOString()
     }));
     fileManager.writeJSON('lines.json', lines);
-    console.log(`✅ Created ${lines.length} lines\n`);
 
     // 3. Create days for Main Line (id: '1')
-    console.log('📅 Creating days for Main Line...');
     const days = ['2025-01-15'];
     fileManager.writeJSON('days/1.json', days);
-    console.log('✅ Created days for Main Line\n');
 
     // 4. Create customers for Main Line, day '2025-01-15'
-    console.log('👥 Creating customers for Main Line...');
     const customersWithTimestamp = mockCustomers.map(customer => ({
       ...customer,
       profileImage: null,
@@ -238,10 +230,8 @@ async function seedData() {
       updatedAt: new Date().toISOString()
     }));
     fileManager.writeJSON('customers/1/2025-01-15.json', customersWithTimestamp);
-    console.log(`✅ Created ${customersWithTimestamp.length} customers\n`);
 
     // 5. Create transactions for each customer
-    console.log('💰 Creating transactions...');
     let transactionCount = 0;
     Object.keys(mockTransactions).forEach(customerId => {
       const transactions = mockTransactions[customerId].map(trans => {
@@ -255,20 +245,9 @@ async function seedData() {
       fileManager.writeJSON(`transactions/1/2025-01-15/${customerId}.json`, transactions);
       transactionCount += transactions.length;
     });
-    console.log(`✅ Created ${transactionCount} transactions\n`);
 
-    console.log('🎉 Database seeding completed successfully!\n');
-    console.log('📝 Summary:');
-    console.log(`   - Users: 1`);
-    console.log(`   - Lines: ${lines.length}`);
-    console.log(`   - Customers: ${customersWithTimestamp.length}`);
-    console.log(`   - Transactions: ${transactionCount}`);
-    console.log('\n✨ You can now start the server and login with:');
-    console.log('   Username: admin');
-    console.log('   Password: admin123\n');
 
   } catch (error) {
-    console.error('❌ Error seeding database:', error);
     process.exit(1);
   }
 }

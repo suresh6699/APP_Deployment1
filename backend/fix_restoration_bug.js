@@ -5,7 +5,6 @@ const fileManager = require('./services/fileManager');
  * were incorrectly marked as restored to the same customer
  */
 function fixRestorationBug() {
-  console.log('🔧 Starting restoration bug fix...\n');
   
   // Get all line directories
   const fs = require('fs');
@@ -13,7 +12,6 @@ function fixRestorationBug() {
   const linesFile = './data/lines.json';
   
   if (!fs.existsSync(linesFile)) {
-    console.log('❌ No lines.json found');
     return;
   }
   
@@ -21,13 +19,11 @@ function fixRestorationBug() {
   
   lines.forEach(line => {
     const lineId = line.id;
-    console.log(`\n📂 Processing line: ${line.name} (${lineId})`);
     
     const deletedFile = `deleted_customers/${lineId}.json`;
     const deletedCustomers = fileManager.readJSON(deletedFile);
     
     if (!deletedCustomers || deletedCustomers.length === 0) {
-      console.log('  ℹ️  No deleted customers');
       return;
     }
     
@@ -52,14 +48,12 @@ function fixRestorationBug() {
       const restoredOnes = customers.filter(c => c.isRestored);
       
       if (restoredOnes.length > 1) {
-        console.log(`  ⚠️  Found ${restoredOnes.length} customers with ID "${customers[0].id}" marked as restored`);
         totalIssues++;
         
         // Check if they're pointing to the same restoredInternalId
         const uniqueRestoredIds = new Set(restoredOnes.map(c => c.restoredInternalId));
         
         if (uniqueRestoredIds.size === 1) {
-          console.log(`     ❌ BUG CONFIRMED: All pointing to same restored customer`);
           
           // Find which one should actually be marked as restored
           // Get the active customer
@@ -68,7 +62,6 @@ function fixRestorationBug() {
           const activeCustomer = activeCustomers.find(ac => ac.id === restoredOnes[0].restoredAs);
           
           if (activeCustomer) {
-            console.log(`     🔍 Found active customer with internalId: ${activeCustomer.internalId}`);
             
             // Find which deleted customer actually corresponds to this restored one
             let correctOne = null;
@@ -85,7 +78,6 @@ function fixRestorationBug() {
               )[0];
             }
             
-            console.log(`     ✅ Identified correct restoration: ${correctOne.name} (deleted at ${correctOne.deletionTimestamp})`);
             
             // Fix: Mark only the correct one as restored, others should be marked as NOT restored
             const updatedCustomers = deletedCustomers.map(dc => {
@@ -100,7 +92,6 @@ function fixRestorationBug() {
                 ro.deletedFrom === dc.deletedFrom
               )) {
                 // This is one of the incorrectly marked ones - unmark it
-                console.log(`     🔧 Unmarking: ${dc.name} (deleted at ${dc.deletionTimestamp})`);
                 const { isRestored, restoredAs, restoredInternalId, restoredDate, isMigrated, ...rest } = dc;
                 return {
                   ...rest,
@@ -114,22 +105,17 @@ function fixRestorationBug() {
             // Write back
             fileManager.writeJSON(deletedFile, updatedCustomers);
             fixedCount++;
-            console.log(`     ✅ Fixed!`);
           } else {
-            console.log(`     ⚠️  Could not find active customer - skipping`);
           }
         }
       }
     });
     
     if (totalIssues > 0) {
-      console.log(`\n  ✅ Fixed ${fixedCount}/${totalIssues} issues in line ${line.name}`);
     } else {
-      console.log(`  ✅ No issues found`);
     }
   });
   
-  console.log('\n✅ Restoration bug fix complete!');
 }
 
 // Run the fix

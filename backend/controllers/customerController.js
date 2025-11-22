@@ -611,7 +611,6 @@ class CustomerController {
       
       // CRITICAL FIX: Walk the COMPLETE restoration chain to collect ALL historical data
       if (previousDeletion && previousDeletion.deletionTimestamp) {
-        console.log(`🔍 Customer ${id} was restored, collecting complete historical data...`);
         
         // Collect all historical data by walking the restoration chain
         const allHistoricalTransactions = [];
@@ -624,7 +623,6 @@ class CustomerController {
         
         while (currentDeletion && chainDepth < maxChainDepth) {
           const currentInternalId = currentDeletion.internalId || currentDeletion.id;
-          console.log(`  📦 Level ${chainDepth + 1}: Loading archived data for ${currentInternalId} (deleted at ${currentDeletion.deletionTimestamp})`);
           
           // Load archived data from this level
           const levelTransactions = fileManager.readJSON(
@@ -637,7 +635,6 @@ class CustomerController {
             `renewals_deleted/${lineId}/${day}/${currentInternalId}_${currentDeletion.deletionTimestamp}.json`
           ) || [];
           
-          console.log(`     Found: ${levelTransactions.length} transactions, ${levelChat.length} chat, ${levelRenewals.length} renewals`);
           
           // Add to historical data (in reverse order so oldest is first)
           allHistoricalTransactions.unshift(...levelTransactions);
@@ -659,14 +656,12 @@ class CustomerController {
           }
         }
         
-        console.log(`  ✅ Collected ${allHistoricalTransactions.length} historical transactions, ${allHistoricalChat.length} chat, ${allHistoricalRenewals.length} renewals from ${chainDepth + 1} levels`);
         
         // Merge historical data with current data (historical first for chronological order)
         transactionsToArchive = [...allHistoricalTransactions, ...transactions];
         chatToArchive = [...allHistoricalChat, ...chatTransactions];
         renewalsToArchive = [...allHistoricalRenewals, ...renewals];
         
-        console.log(`  💾 Total to archive: ${transactionsToArchive.length} transactions, ${chatToArchive.length} chat, ${renewalsToArchive.length} renewals`);
       }
       
       // Archive transactions with merged data using internalId
@@ -827,7 +822,6 @@ class CustomerController {
           const deletedInternalId = deletedCustomer.internalId || deletedCustomer.id;
           const restoredInternalId = restoredCustomer.internalId;
           
-          console.log(`🔄 Starting migration from ${id} (${deletedInternalId}) to ${newId} (${restoredInternalId})`);
           
           // Define archived file paths using deleted customer's internalId
           const archivedPaths = {
@@ -856,16 +850,13 @@ class CustomerController {
             try {
               // STEP 1: Read archived data from deletion (might be empty if already migrated before)
               const archivedData = fileManager.readJSON(archivedPath) || [];
-              console.log(`  📦 Found ${archivedData.length} ${dataType} in archived (${archivedPath})`);
               
               // STEP 2: Read the deleted customer's ACTIVE data (contains previously migrated data)
               // This is the key fix - we need to carry forward ALL historical data!
               const deletedCustomerActiveData = fileManager.readJSON(deletedCustomerActivePaths[dataType]) || [];
-              console.log(`  📦 Found ${deletedCustomerActiveData.length} ${dataType} in deleted customer's active files`);
               
               // STEP 3: Read new customer's existing data (might have new transactions already)
               const newCustomerExistingData = fileManager.readJSON(restoredCustomerPaths[dataType]) || [];
-              console.log(`  📦 Found ${newCustomerExistingData.length} ${dataType} in new customer's files`);
               
               // STEP 4: Merge ALL data in chronological order
               // Order: archived (oldest) → deleted customer's active data → new customer's existing data
@@ -875,14 +866,12 @@ class CustomerController {
                 ...newCustomerExistingData
               ];
               
-              console.log(`  🔀 Total ${dataType} after merge: ${completeHistoricalData.length}`);
               
               if (completeHistoricalData.length > 0) {
                 // Write complete merged data to new customer's file
                 const writeSuccess = fileManager.writeJSON(restoredCustomerPaths[dataType], completeHistoricalData);
                 
                 if (writeSuccess) {
-                  console.log(`  ✅ Migrated ${completeHistoricalData.length} ${dataType} records from ${id} to ${newId}`);
                   
                   // CRITICAL FIX: DO NOT clear archived data or delete active files
                   // Keep the complete history in archived files to support multiple delete-restore cycles
@@ -894,32 +883,25 @@ class CustomerController {
                     // Merge archived + deleted customer's active data (exclude new customer's data)
                     const historicalDataToPreserve = [...archivedData, ...deletedCustomerActiveData];
                     fileManager.writeJSON(archivedPath, historicalDataToPreserve);
-                    console.log(`  💾 Preserved ${historicalDataToPreserve.length} historical ${dataType} in archived for future restorations`);
                   }
                   
                   // Delete the deleted customer's active files ONLY (data now in new customer + archived)
                   fileManager.deleteJSON(deletedCustomerActivePaths[dataType]);
-                  console.log(`  🗑️  Cleaned up active file for ${deletedInternalId}`);
                 } else {
                   migrationErrors.push(`Failed to write ${dataType} data`);
                   migrationSuccess = false;
                 }
               } else {
-                console.log(`  ℹ️  No ${dataType} data to migrate`);
               }
             } catch (err) {
-              console.error(`  ❌ Error migrating ${dataType}:`, err);
               migrationErrors.push(`${dataType}: ${err.message}`);
               migrationSuccess = false;
             }
           }
           
-          console.log(`✅ Migration complete: ${migrationSuccess ? 'SUCCESS' : 'FAILED'}`);
         } else {
-          console.warn('⚠️ No deletion timestamp found for customer, skipping data migration');
         }
       } catch (migrationError) {
-        console.error('❌ Error during data migration:', migrationError);
         migrationErrors.push(`General migration error: ${migrationError.message}`);
         migrationSuccess = false;
       }
@@ -1262,7 +1244,6 @@ class CustomerController {
         while (currentDeletedCustomer && !processedDeletions.has(currentDeletedCustomer.deletionTimestamp)) {
           processedDeletions.add(currentDeletedCustomer.deletionTimestamp);
           
-          console.log(`📜 Processing deletion chain: ID ${currentDeletedCustomer.id}, internalId ${currentDeletedCustomer.internalId}, timestamp ${currentDeletedCustomer.deletionTimestamp}`);
           
           // If data was NOT migrated, we need to manually load archived data from deleted files
           // Migrated data is already in the current customer's transaction files
@@ -1278,7 +1259,6 @@ class CustomerController {
               `renewals_deleted/${lineId}/${day}/${deletedInternalId}_${currentDeletedCustomer.deletionTimestamp}.json`
             ) || [];
             
-            console.log(`  📦 Loaded ${archivedTransactions.length} transactions, ${archivedChat.length} chat, ${archivedRenewals.length} renewals from archived files`);
             
             // Only add if there's archived data
             if (archivedChat.length > 0 || archivedTransactions.length > 0 || archivedRenewals.length > 0) {
@@ -1308,7 +1288,6 @@ class CustomerController {
               renewals = [...markedArchivedRenewals, ...renewals];
             }
           } else {
-            console.log(`  ✅ Data already migrated for this deletion`);
           }
           
           // Add this deleted customer's loan info to the list for display
@@ -1332,7 +1311,6 @@ class CustomerController {
           
           // Method 1: Use restoredFromInternalId (most reliable for newly restored customers)
           if (currentDeletedCustomer.restoredFromInternalId) {
-            console.log(`  ⬅️  Walking back using restoredFromInternalId: ${currentDeletedCustomer.restoredFromInternalId}`);
             previousDeletionInChain = deletedCustomers.find(
               dc => dc.internalId === currentDeletedCustomer.restoredFromInternalId &&
                     dc.deletedFrom === day &&
@@ -1342,7 +1320,6 @@ class CustomerController {
           
           // Method 2: Fallback to originalCustomerInternalId (for legacy data)
           if (!previousDeletionInChain && currentDeletedCustomer.originalCustomerInternalId) {
-            console.log(`  ⬅️  Fallback: Walking back using originalCustomerInternalId: ${currentDeletedCustomer.originalCustomerInternalId}`);
             previousDeletionInChain = deletedCustomers.find(
               dc => dc.internalId === currentDeletedCustomer.originalCustomerInternalId &&
                     dc.deletedFrom === day &&
@@ -1351,18 +1328,15 @@ class CustomerController {
           }
           
           if (previousDeletionInChain) {
-            console.log(`  ✅ Found previous deletion: internalId ${previousDeletionInChain.internalId}`);
             currentDeletedCustomer = previousDeletionInChain;
           } else {
             // No more previous deletions - we've reached the ORIGINAL first loan
-            console.log(`  🏁 Reached original first loan (no more chain links)`);
             break;
           }
         }
         
         // Reverse the list so oldest loan appears FIRST (chronological order)
         archivedCustomersDataList.reverse();
-        console.log(`📊 Total loans in chain: ${archivedCustomersDataList.length + 1} (${archivedCustomersDataList.length} archived + 1 current)`);
       }
       
       // Create a complete timeline with ALL events sorted chronologically
@@ -1818,12 +1792,10 @@ class CustomerController {
       const processedDeletions = new Set(); // Prevent infinite loops
       let isFirstIteration = true; // Track if this is the first (latest) deletion
       
-      console.log(`📜 Starting restoration chain walk for deleted customer ID ${id}, timestamp ${timestamp}`);
       
       while (currentDeletedCustomer && !processedDeletions.has(currentDeletedCustomer.deletionTimestamp)) {
         processedDeletions.add(currentDeletedCustomer.deletionTimestamp);
         
-        console.log(`📦 Processing deletion: ID ${currentDeletedCustomer.id}, internalId ${currentDeletedCustomer.internalId}, timestamp ${currentDeletedCustomer.deletionTimestamp}, isMigrated: ${currentDeletedCustomer.isMigrated || false}, isFirst: ${isFirstIteration}`);
         
         // CRITICAL FIX: For the LATEST deletion (first iteration), ALWAYS load its archived files
         // because that's where ALL the merged historical data is stored
@@ -1843,7 +1815,6 @@ class CustomerController {
             `renewals_deleted/${lineId}/${day}/${currentInternalId}_${currentTimestamp}.json`
           ) || [];
           
-          console.log(`  📦 Loaded ${archivedTransactions.length} transactions, ${archivedChat.length} chat, ${archivedRenewals.length} renewals from archived files`);
           
           // Mark items with metadata
           const markedArchivedChat = archivedChat.map(c => ({
@@ -1870,7 +1841,6 @@ class CustomerController {
           transactions = [...markedArchivedTransactions, ...transactions];
           renewals = [...markedArchivedRenewals, ...renewals];
         } else {
-          console.log(`  ⏭️  Data was migrated - skipping archived files (data is in later deletion)`);
         }
         
         isFirstIteration = false; // After first iteration, we're walking backwards through older deletions
@@ -1892,7 +1862,6 @@ class CustomerController {
         
         // Method 1: Use restoredFromInternalId (most reliable for newly restored customers)
         if (currentDeletedCustomer.restoredFromInternalId) {
-          console.log(`  ⬅️  Walking back using restoredFromInternalId: ${currentDeletedCustomer.restoredFromInternalId}`);
           previousDeletionInChain = deletedCustomers.find(
             dc => dc.internalId === currentDeletedCustomer.restoredFromInternalId &&
                   dc.deletedFrom === day &&
@@ -1902,7 +1871,6 @@ class CustomerController {
         
         // Method 2: Fallback to originalCustomerInternalId (for legacy data)
         if (!previousDeletionInChain && currentDeletedCustomer.originalCustomerInternalId) {
-          console.log(`  ⬅️  Fallback: Walking back using originalCustomerInternalId: ${currentDeletedCustomer.originalCustomerInternalId}`);
           previousDeletionInChain = deletedCustomers.find(
             dc => dc.internalId === currentDeletedCustomer.originalCustomerInternalId &&
                   dc.deletedFrom === day &&
@@ -1911,17 +1879,14 @@ class CustomerController {
         }
         
         if (previousDeletionInChain) {
-          console.log(`  ✅ Found previous deletion: internalId ${previousDeletionInChain.internalId}`);
           currentDeletedCustomer = previousDeletionInChain;
         } else {
-          console.log(`  🏁 Reached original first loan (no more chain links)`);
           break;
         }
       }
       
       // Reverse the list so oldest loan appears FIRST (chronological order)
       archivedCustomersDataList.reverse();
-      console.log(`📊 Total loans in chain: ${archivedCustomersDataList.length}`);
       
       // Now load the archived data for the specific deletion timestamp requested
       const deletedInternalIdForTimestamp = deletedCustomer.internalId || deletedCustomer.id;

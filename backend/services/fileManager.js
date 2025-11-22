@@ -5,7 +5,6 @@ class FileManager {
   constructor() {
     // Use DATA_PATH from environment (set by Electron in production) or default to development path
     this.dataDir = process.env.DATA_PATH || path.join(__dirname, '../data');
-    console.log('📂 Data directory:', this.dataDir);
     this.ensureDataDirectory();
   }
 
@@ -41,7 +40,6 @@ class FileManager {
       }
       return null;
     } catch (error) {
-      console.error(`Error reading ${filePath}:`, error);
       return null;
     }
   }
@@ -58,7 +56,6 @@ class FileManager {
       fs.writeFileSync(fullPath, JSON.stringify(data, null, 2), 'utf8');
       return true;
     } catch (error) {
-      console.error(`Error writing ${filePath}:`, error);
       return false;
     }
   }
@@ -71,7 +68,6 @@ class FileManager {
       }
       return true;
     } catch (error) {
-      console.error(`Error deleting ${filePath}:`, error);
       return false;
     }
   }
@@ -84,7 +80,6 @@ class FileManager {
       }
       return [];
     } catch (error) {
-      console.error(`Error listing files in ${directory}:`, error);
       return [];
     }
   }

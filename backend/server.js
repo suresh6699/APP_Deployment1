@@ -34,7 +34,6 @@ async function initializeAdminUser() {
     let users = fileManager.readJSON('users.json');
     
     if (!users || users.length === 0) {
-      console.log('👤 No users found. Creating default admin user...');
       
       const salt = await bcrypt.genSalt(10);
       const hashedPassword = await bcrypt.hash('admin123', salt);
@@ -51,14 +50,9 @@ async function initializeAdminUser() {
       }];
       
       fileManager.writeJSON('users.json', users);
-      console.log('✅ Admin user created successfully');
-      console.log('   Username: admin');
-      console.log('   Password: admin123\n');
     } else {
-      console.log('✅ Users file found with', users.length, 'user(s)');
     }
   } catch (error) {
-    console.error('❌ Error initializing admin user:', error);
   }
 }
 
@@ -85,8 +79,6 @@ initializeAdminUser().then(() => {
 
   // Start server
   app.listen(PORT, () => {
-    console.log(`🚀 Server running on http://localhost:${PORT}`);
-    console.log(`📊 Environment: ${process.env.NODE_ENV}`);
   });
 });
 
