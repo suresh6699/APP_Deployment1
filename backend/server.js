@@ -1,6 +1,5 @@
 const express = require('express');
 const cors = require('cors');
-// morgan removed
 const dotenv = require('dotenv');
 const path = require('path');
 const bcrypt = require('bcryptjs');
@@ -16,7 +15,6 @@ const PORT = process.env.PORT || 8001;
 app.use(cors());
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
-// morgan middleware removed
 
 // Import routes
 const authRoutes = require('./routes/auth');
