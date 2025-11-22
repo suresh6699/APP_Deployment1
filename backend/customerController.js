@@ -623,7 +623,6 @@ class CustomerController {
         
         while (currentDeletion && chainDepth < maxChainDepth) {
           const currentInternalId = currentDeletion.internalId || currentDeletion.id;
-          console.log(`  📦 Level ${chainDepth + 1}: Loading archived data for ${currentInternalId} (deleted at ${currentDeletion.deletionTimestamp})`);
           
           // Load archived data from this level
           const levelTransactions = fileManager.readJSON(
@@ -823,7 +822,6 @@ class CustomerController {
           const deletedInternalId = deletedCustomer.internalId || deletedCustomer.id;
           const restoredInternalId = restoredCustomer.internalId;
           
-          console.log(`🔄 Starting migration from ${id} (${deletedInternalId}) to ${newId} (${restoredInternalId})`);
           
           // Define archived file paths using deleted customer's internalId
           const archivedPaths = {
@@ -852,7 +850,6 @@ class CustomerController {
             try {
               // STEP 1: Read archived data from deletion (might be empty if already migrated before)
               const archivedData = fileManager.readJSON(archivedPath) || [];
-              console.log(`  📦 Found ${archivedData.length} ${dataType} in archived (${archivedPath})`);
               
               // STEP 2: Read the deleted customer's ACTIVE data (contains previously migrated data)
               // This is the key fix - we need to carry forward ALL historical data!
@@ -1334,14 +1331,12 @@ class CustomerController {
             currentDeletedCustomer = previousDeletionInChain;
           } else {
             // No more previous deletions - we've reached the ORIGINAL first loan
-            console.log(`  🏁 Reached original first loan (no more chain links)`);
             break;
           }
         }
         
         // Reverse the list so oldest loan appears FIRST (chronological order)
         archivedCustomersDataList.reverse();
-        console.log(`📊 Total loans in chain: ${archivedCustomersDataList.length + 1} (${archivedCustomersDataList.length} archived + 1 current)`);
       }
       
       // Create a complete timeline with ALL events sorted chronologically
@@ -1846,7 +1841,6 @@ class CustomerController {
           transactions = [...markedArchivedTransactions, ...transactions];
           renewals = [...markedArchivedRenewals, ...renewals];
         } else {
-          console.log(`  ⏭️  Data was migrated - skipping archived files (data is in later deletion)`);
         }
         
         isFirstIteration = false; // After first iteration, we're walking backwards through older deletions
@@ -1887,7 +1881,6 @@ class CustomerController {
         if (previousDeletionInChain) {
           currentDeletedCustomer = previousDeletionInChain;
         } else {
-          console.log(`  🏁 Reached original first loan (no more chain links)`);
           break;
         }
       }

@@ -121,7 +121,6 @@ const CustomerChat = () => {
       setMessages(timeline);
       setRenewals(renewalsData);
     } catch (err) {
-      console.error('Error details:', {
         customerId,
         lineId,
         day,
