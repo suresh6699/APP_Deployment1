@@ -27,7 +27,6 @@ export const AuthProvider = ({ children }) => {
           setUser(currentUser);
           setIsAuthenticated(true);
         } catch (error) {
-          console.error('Token verification failed:', error);
           authService.logout();
           setUser(null);
           setIsAuthenticated(false);

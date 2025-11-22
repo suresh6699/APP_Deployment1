@@ -180,7 +180,6 @@ class BFCalculationService {
         }
       };
     } catch (error) {
-      console.error('Error calculating BF:', error);
       throw error;
     }
   }
