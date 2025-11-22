@@ -183,6 +183,7 @@ const EntryDetails = () => {
         setSelectedDay(daysData.days[0]);
       }
     } catch (err) {
+      console.error('Error loading line:', err);
       setError(err.message);
     } finally {
       setLoading(false);
@@ -204,6 +205,7 @@ const EntryDetails = () => {
       await loadPendingAndDeletedCounts();
       
     } catch (err) {
+      console.error('Error loading customers:', err);
     }
   }, [lineId, selectedDay]);
   
@@ -224,6 +226,7 @@ const EntryDetails = () => {
       setDeletedCustomers(allDeleted);
       
     } catch (err) {
+      console.error('Error loading pending and deleted customers:', err);
     }
   };
 
@@ -318,6 +321,7 @@ const EntryDetails = () => {
           profileImage: null
         });
       } catch (err) {
+        console.error('Error getting next ID:', err);
         // Fallback to '1' if API fails
         setCustomerForm({
           id: '1',
@@ -638,6 +642,7 @@ const EntryDetails = () => {
       const { nextId: generatedId } = await customerService.getNextCustomerId(lineId, customer.deletedFrom);
       nextId = generatedId;
     } catch (err) {
+      console.error('Error getting next ID:', err);
     }
     
     setCustomerToRestore(customer);
@@ -754,6 +759,7 @@ const EntryDetails = () => {
       setIsPrintModalOpen(false);
       
     } catch (err) {
+      console.error('Error generating PDF:', err);
       alert(err.message || 'Failed to generate PDF');
     }
   };
@@ -777,6 +783,7 @@ const EntryDetails = () => {
       setIsPrintModalOpen(false);
       
     } catch (err) {
+      console.error('Error generating PDF:', err);
       alert(err.message || 'Failed to generate PDF');
     }
   };

@@ -62,16 +62,19 @@ const CustomerChat = () => {
   }, [messages]);
 
   useEffect(() => {
+    console.log('CustomerChat URL params:', { customerId, lineId, day, isDeletedParam, deletionTimestamp });
     if (customerId && lineId) {
       // For deleted customers, we don't need 'day' to load basic info
       // For active customers, we need 'day'
       if (isDeletedParam || day) {
         loadCustomerData();
       } else {
+        console.error('Missing required parameter: day is required for active customers');
         setCustomer({ error: 'Missing required parameter: day' });
         setLoading(false);
       }
     } else {
+      console.error('Missing required parameters:', { customerId, lineId });
       if (!customerId || !lineId) {
         setCustomer({ error: `Missing required parameters: ${!customerId ? 'customerId' : ''} ${!lineId ? 'lineId' : ''}`.trim() });
         setLoading(false);
@@ -106,6 +109,7 @@ const CustomerChat = () => {
           // Backend now returns renewals separately
           renewalsData = chatData.renewals || [];
         } catch (err) {
+          console.log('No archived data found for deleted customer:', err.message);
           timeline = [];
           renewalsData = [];
         }
@@ -121,6 +125,8 @@ const CustomerChat = () => {
       setMessages(timeline);
       setRenewals(renewalsData);
     } catch (err) {
+      console.error('Error loading customer data:', err);
+      console.error('Error details:', {
         customerId,
         lineId,
         day,
@@ -188,6 +194,7 @@ const CustomerChat = () => {
         await loadCustomerData();
         setPendingComment('');
       } catch (err) {
+        console.error('Error adding comment:', err);
         alert(err.message || 'Failed to add comment');
       }
       return;
@@ -213,6 +220,7 @@ const CustomerChat = () => {
       setAmount('');
       setPendingComment('');
     } catch (err) {
+      console.error('Error in transaction:', err);
       alert(err.message || 'Failed to add transaction');
     }
   };
@@ -249,6 +257,7 @@ const CustomerChat = () => {
       setEditAmount('');
       setEditComment('');
     } catch (err) {
+      console.error('Error updating transaction:', err);
       alert(err.message || 'Failed to update transaction');
     }
   };
@@ -268,6 +277,7 @@ const CustomerChat = () => {
       );
       await loadCustomerData();
     } catch (err) {
+      console.error('Error deleting transaction:', err);
       alert(err.message || 'Failed to delete transaction');
     }
   };
