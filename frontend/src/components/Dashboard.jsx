@@ -51,6 +51,7 @@ const Dashboard = () => {
       const data = await lineService.getLines();
       setLines(data.lines || []);
     } catch (err) {
+      console.error('Error loading lines:', err);
       setError('Failed to load lines');
     } finally {
       setLoading(false);

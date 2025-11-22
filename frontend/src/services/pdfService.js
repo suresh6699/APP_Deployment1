@@ -155,6 +155,7 @@ const pdfService = {
       
       return { success: true };
     } catch (error) {
+      console.error('Error generating customer PDF:', error);
       throw new Error(error.response?.data?.error || 'Failed to generate PDF');
     }
   },
@@ -435,6 +436,7 @@ const pdfService = {
       
       return { success: true };
     } catch (error) {
+      console.error('Error generating collections PDF:', error);
       throw new Error(error.response?.data?.error || 'Failed to generate PDF');
     }
   },
@@ -619,6 +621,7 @@ const pdfService = {
       
       return { success: true };
     } catch (error) {
+      console.error('Error generating customer summary PDF:', error);
       throw new Error(error.response?.data?.error || 'Failed to generate PDF');
     }
   }
