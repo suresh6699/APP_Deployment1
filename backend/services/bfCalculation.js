@@ -160,6 +160,7 @@ class BFCalculationService {
       // Only the LATEST renewal per customer is counted (old renewals were settled)
       const bfAmount = initialAmount - totalNetGiven + totalCollected - totalNetRenewals + accountNet;
 
+      console.log('BF Calculation Debug:', {
         initialAmount,
         totalNetGiven,
         totalCollected,
@@ -179,6 +180,7 @@ class BFCalculationService {
         }
       };
     } catch (error) {
+      console.error('Error calculating BF:', error);
       throw error;
     }
   }
